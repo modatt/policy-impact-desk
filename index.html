@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Policy Impact Desk</title>
+<style>
+:root{--bg:#f4f6f8;--c:#fff;--t:#1c2433;--m:#6a7589;--p:#0f6b5c;--p2:#e2f1ee;--b:#e1e5ea;--r:#c0392b;--g:#1e8e5a;--y:#d98e04}
+@media(prefers-color-scheme:dark){:root{--bg:#11151c;--c:#1a202a;--t:#e8ebf0;--m:#98a2b3;--p:#2fb59d;--p2:#17302b;--b:#2a3340}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--t)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:var(--p);color:#fff;flex-wrap:wrap;gap:8px}
+header h1{font-size:18px;margin:0}header small{opacity:.8}
+nav{display:flex;gap:8px;padding:12px 22px;flex-wrap:wrap}nav button{flex:1;min-width:130px;background:var(--c);border:1px solid var(--b);color:var(--m);padding:10px;border-radius:10px;cursor:pointer;font-weight:600}
+nav button.on{background:var(--p);color:#fff;border-color:var(--p)}
+main{padding:0 22px 40px;max-width:1200px;margin:auto}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+input,select,button,textarea{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--b);border-radius:8px;padding:7px 10px}
+button.pri{background:var(--p);color:#fff;border-color:var(--p);cursor:pointer}button{cursor:pointer}
+.chip{padding:5px 12px;border-radius:99px;border:1px solid var(--b);background:var(--c);font-size:13px}.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--b)}.item:last-child{border:0}
+.meta{color:var(--m);font-size:12.5px}.tag{display:inline-block;background:var(--p2);color:var(--p);border-radius:6px;padding:1px 7px;font-size:12px;margin-inline-end:4px}
+a{color:var(--p)}table{border-collapse:collapse;width:100%}th,td{padding:7px 8px;border-bottom:1px solid var(--b);text-align:start;font-size:14px}th{color:var(--m);font-weight:600}
+.sc{font-weight:700;font-size:18px}.High,.threat{color:var(--r)}.Medium{color:var(--y)}.Low,.opp{color:var(--g)}.neu{color:var(--m)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.grid label{font-size:12.5px;color:var(--m);display:block}
+.grid input,.grid select{width:100%}.bar{height:8px;border-radius:5px;background:var(--b);overflow:hidden}.bar i{display:block;height:100%;background:var(--p)}
+.tb{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#memo{background:#fff;color:#222;border:1px solid var(--b);border-radius:8px;padding:34px;min-height:400px;outline:0}
+#memo h1{font-size:24px;margin:0 0 4px}#memo h2{font-size:17px;margin:20px 0 6px}#memo table{margin:8px 0}#memo th,#memo td{border-color:#ddd;color:#222}
+#memo.modern h1{color:#0f6b5c;border-bottom:3px solid #0f6b5c;padding-bottom:6px}#memo.modern h2{background:#e2f1ee;padding:4px 10px;border-radius:6px}
+#memo.classic{font-family:Georgia,"Times New Roman",serif}#memo.classic h2{border-bottom:1px solid #999}#memo.minimal h2{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:#666}
+.g{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--b);font-size:13.5px}
+@media print{header,nav,.tb,.noprint{display:none!important}#memo{border:0;padding:0}body{background:#fff}}
+</style></head><body>
+<header><div><h1 data-i="title"></h1><small data-i="sub"></small></div><div class="row" style="margin:0"><button id="lang"></button></div></header>
+<nav id="nav"></nav><main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T={en:{title:'Policy Impact Desk',sub:'Monitor → Score → Assess → Brief',s:['1 Monitor','2 Filter & Score','3 Impact Assessment','4 Policy Brief'],all:'All',search:'Search…',days:'Days',sel:'Select visible',clr:'Clear',next:'Next →',none:'Nothing here yet.',upd:'Last updated',sample:'Sample data — run the GitHub Action for live news',add:'Add item manually',ttl:'Title',org:'Organization',link:'Link',addb:'Add',selected:'selected',open:'Open',kpi:['Relevance','Impact','Urgency','Directness','Confidence'],w:'KPI weights',score:'Score',pri:'Priority',top:'Select top',carry:'Carry',autoS:'Re-score automatically',port:'Portfolio (editable)',aum:'Total assets (JOD bn)',asset:'Affected sleeve',shock:'Value shock on sleeve (%)',pess:'Pessimistic',base:'Base',opt:'Optimistic',prob:'Probability %',helper:'Rate helper: Δ yield (bp) × duration → base shock',apply:'Apply',exp:'Expected',bps:'bps of fund',cls:{threat:'Threat',opp:'Opportunity',neu:'Neutral'},sev:{High:'High',Medium:'Medium',Low:'Low'},mm:'JOD m',probW:'Probabilities must sum to 100',noItems:'Select items in step 1 and 2 first.',
+memoT:'Policy & Legislation Impact Memo',to:'To: Investment Committee',from:'From: Strategy & Research',date:'Date',es:'Executive summary',bl:'Bottom line',pi:'Portfolio impact',rec:'Recommendations',as:'Assumptions & next steps',gen:'Auto-fill from analysis',tpl:'Template',print:'Print / PDF',dl:'Download HTML',cp:'Copy',fix:'Auto-fix',gram:'Grammar check',ok:'No issues found.',chk:'Checking…',err:'Grammar service unavailable.',ev:'Effective date / status: [fill in]',asm:'Shocks are analyst estimates; scenario probabilities as entered; weights per step 3. Next review: [date].',
+R:{threat:'Protective: review exposure in {a}; consider hedging, rebalancing or reducing position; submit fund comments on the draft.',opp:'Proactive: direct liquidity toward {a}; engage the sponsoring entity to secure favourable terms and guarantees.',neu:'Monitor: no action now; keep on the regulatory tracker for {a}.'}},
+ar:{title:'مكتب أثر السياسات',sub:'رصد ← تقييم ← تحليل ← مذكرة',s:['١ الرصد','٢ الفرز والتقييم','٣ تقييم الأثر','٤ مذكرة الأثر'],all:'الكل',search:'بحث…',days:'أيام',sel:'تحديد المعروض',clr:'مسح',next:'التالي ←',none:'لا يوجد شيء بعد.',upd:'آخر تحديث',sample:'بيانات تجريبية — شغّل GitHub Action للأخبار الحية',add:'إضافة عنصر يدوياً',ttl:'العنوان',org:'الجهة',link:'الرابط',addb:'إضافة',selected:'محدد',open:'فتح',kpi:['الارتباط','الأثر','الإلحاح','المباشرة','الموثوقية'],w:'أوزان المعايير',score:'الدرجة',pri:'الأولوية',top:'تحديد الأعلى',carry:'متابعة',autoS:'إعادة التقييم تلقائياً',port:'المحفظة (قابلة للتعديل)',aum:'إجمالي الموجودات (مليار دينار)',asset:'المحفظة المتأثرة',shock:'تغير القيمة في المحفظة (%)',pess:'متشائم',base:'أساسي',opt:'متفائل',prob:'الاحتمال %',helper:'حاسبة الفائدة: التغير (نقطة أساس) × المدة ← الصدمة الأساسية',apply:'تطبيق',exp:'المتوقع',bps:'نقطة أساس من الصندوق',cls:{threat:'تهديد',opp:'فرصة',neu:'محايد'},sev:{High:'مرتفعة',Medium:'متوسطة',Low:'منخفضة'},mm:'مليون د.أ',probW:'يجب أن يكون مجموع الاحتمالات 100',noItems:'اختر عناصر في الخطوتين 1 و2 أولاً.',
+memoT:'مذكرة تحليل أثر السياسات والتشريعات',to:'إلى: لجنة الاستثمار',from:'من: إدارة الاستراتيجية والبحوث',date:'التاريخ',es:'الملخص التنفيذي',bl:'الخلاصة',pi:'التأثير على المحفظة',rec:'التوصيات',as:'الافتراضات والخطوات التالية',gen:'تعبئة تلقائية من التحليل',tpl:'القالب',print:'طباعة / PDF',dl:'تنزيل HTML',cp:'نسخ',fix:'تصحيح تلقائي',gram:'تدقيق نحوي',ok:'لا توجد ملاحظات.',chk:'جارٍ الفحص…',err:'خدمة التدقيق غير متاحة.',ev:'تاريخ النفاذ / الحالة: [أكمل]',asm:'الصدمات تقديرات المحلل؛ الاحتمالات كما أُدخلت؛ الأوزان حسب الخطوة 3. المراجعة القادمة: [التاريخ].',
+R:{threat:'وقائي: مراجعة الانكشاف في {a}؛ النظر في التحوط أو إعادة التوازن أو تخفيض المركز؛ رفع مرئيات الصندوق على المسودة.',opp:'استباقي: توجيه السيولة نحو {a}؛ التواصل مع الجهة المعنية لضمان شروط وضمانات مناسبة.',neu:'متابعة: لا إجراء حالياً؛ إبقاء الموضوع في سجل التشريعات لـ {a}.'}}};
+const PK=['bonds','equities','money','realestate','loans'],PN={en:{bonds:'Bonds',equities:'Equities',money:'Money market',realestate:'Real estate',loans:'Loans & tourism'},ar:{bonds:'السندات',equities:'الأسهم',money:'السوق النقدي',realestate:'العقارات',loans:'القروض والسياحة'}};
+const KW=[['bonds',/interest|rate|yield|bond|sukuk|treasury|debt|فائدة|سندات|عائد|أذونات|دين/i],['equities',/tax|bank|potash|phosphate|dividend|stock|listed|ضريب|بنك|بنوك|بوتاس|فوسفات|أسهم|بورصة|توزيعات/i],['money',/deposit|liquidity|reserve|ودائع|سيولة|احتياط/i],['realestate',/real estate|property|land|housing|عقار|أراض|إسكان/i],['loans',/touris|hotel|aqaba|dead sea|loan|سياح|فندق|العقبة|البحر الميت|قرض/i]];
+const DIR=/social security|ssif|pension|retire|ضمان|تقاعد|اشتراك/i,IMP=/law|amend|regulat|tax|budget|rate|privatiz|ppp|قانون|تعديل|نظام|ضريب|موازنة|فائدة|خصخص|شراكة/i;
+const D={src:[],items:[],updated:'',sample:false};
+let S=Object.assign({lang:'en',step:0,org:'all',days:90,q:'',sel:{},sc:{},go:{},as:{},manual:[],w:[3,3,2,3,2],port:{aum:15,bonds:57,equities:16,money:13,realestate:6,loans:8},memo:'',tpl:'modern'},JSON.parse(localStorage.getItem('pid')||'{}'));
+const save=()=>localStorage.setItem('pid',JSON.stringify(S)),t=()=>T[S.lang];
+const sname=id=>{const s=D.src.find(x=>x.id==id);return s?s[S.lang]:(id=='manual'?'—':id)},stype=id=>(D.src.find(x=>x.id==id)||{}).type||'media';
+const all=()=>[...S.manual,...D.items],byId=id=>all().find(x=>x.id==id);
+const age=d=>Math.max(0,(Date.now()-new Date(d))/864e5);
+function hits(i){const x=i.title+' '+(i.summary||'');return KW.filter(k=>k[1].test(x)).map(k=>k[0])}
+function auto(i){const h=hits(i),x=i.title+' '+(i.summary||''),a=age(i.date);return[[1,3,4,5][Math.min(3,h.length)],IMP.test(x)?4:2,a<=3?5:a<=7?4:a<=14?3:a<=30?2:1,DIR.test(x)?5:h.length?3:1,{gov:5,intl:4,media:3}[stype(i.src)]||3]}
+const sc=i=>S.sc[i.id]||auto(i),score=i=>{const v=sc(i),w=S.w;return Math.round(v.reduce((s,x,k)=>s+x*w[k],0)/(5*w.reduce((a,b)=>a+b,0)||1)*100)},prio=n=>n>=70?'High':n>=45?'Medium':'Low';
+const ranked=()=>all().filter(i=>S.sel[i.id]).sort((a,b)=>score(b)-score(a));
+const goList=()=>{const r=ranked(),g=r.filter(i=>S.go[i.id]);return g.length?g:r.slice(0,3)};
+function asg(i){return S.as[i.id]=S.as[i.id]||{a:hits(i)[0]||'equities',s:[-3,0,3],p:[25,50,25]}}
+function calc(i){const a=asg(i),A=S.port.aum*1000,w=S.port[a.a]/100,imp=a.s.map(s=>A*w*s/100),e=imp.reduce((s,v,k)=>s+v*a.p[k]/100,0),bps=e/A*1e4,c=bps>5?'opp':bps<-5?'threat':'neu',ab=Math.abs(bps);return{imp,e,bps,c,sev:ab>=25?'High':ab>=8?'Medium':'Low',psum:a.p.reduce((x,y)=>x+y,0)}}
+const f=(n,d=1)=>(n>0?'+':'')+n.toFixed(d);
+function render(){document.documentElement.lang=S.lang;document.documentElement.dir=S.lang=='ar'?'rtl':'ltr';
+document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t()[e.dataset.i]);$('#lang').textContent=S.lang=='en'?'العربية':'English';
+$('#nav').innerHTML=t().s.map((x,k)=>`<button class="${k==S.step?'on':''}" data-step="${k}">${x}</button>`).join('');[r1,r2,r3,r4][S.step]();save()}
+function r1(){const T_=t(),n=Date.now(),cnt={};all().forEach(i=>cnt[i.src]=(cnt[i.src]||0)+1);
+let L=all().filter(i=>(S.org=='all'||i.src==S.org)&&age(i.date)<=S.days&&(!S.q||(i.title+i.summary).toLowerCase().includes(S.q.toLowerCase())));
+$('#app').innerHTML=`<div class="card"><div class="meta">${D.sample?'⚠ '+T_.sample+' · ':''}${T_.upd}: ${esc((D.updated||'').slice(0,16).replace('T',' '))} · ${Object.keys(S.sel).filter(k=>S.sel[k]).length} ${T_.selected}</div>
+<div class="row" style="margin-top:10px"><span class="chip ${S.org=='all'?'on':''}" data-org="all">${T_.all} (${all().length})</span>${D.src.map(s=>`<span class="chip ${S.org==s.id?'on':''}" data-org="${s.id}">${esc(s[S.lang])} (${cnt[s.id]||0})</span>`).join('')}${S.manual.length?`<span class="chip ${S.org=='manual'?'on':''}" data-org="manual">✎ (${S.manual.length})</span>`:''}</div>
+<div class="row"><input id="q" placeholder="${T_.search}" value="${esc(S.q)}"><select id="days">${[7,30,90].map(d=>`<option ${d==S.days?'selected':''} value="${d}">${d} ${T_.days}</option>`).join('')}</select><button id="selall">${T_.sel}</button><button id="clr">${T_.clr}</button><button class="pri" data-step="1">${T_.next}</button></div>
+${L.map(i=>`<div class="item"><input type="checkbox" data-sel="${i.id}" ${S.sel[i.id]?'checked':''}><div><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a><div class="meta">${esc(sname(i.src))} · ${esc(i.date)} ${hits(i).map(h=>`<span class="tag">${PN[S.lang][h]}</span>`).join('')}</div><div class="meta">${esc(i.summary||'')}</div></div></div>`).join('')||`<p class="meta">${T_.none}</p>`}</div>
+<details class="card"><summary>${T_.add}</summary><div class="row" style="margin-top:10px"><input id="mt" placeholder="${T_.ttl}" style="flex:2"><input id="mo" placeholder="${T_.org}"><input id="ml" placeholder="${T_.link}"><button class="pri" id="madd">${T_.addb}</button></div></details>`}
+function r2(){const T_=t(),R=ranked();
+$('#app').innerHTML=`<div class="card"><b>${T_.w}</b><div class="grid" style="margin-top:8px">${T_.kpi.map((k,x)=>`<div><label>${k}: <b>${S.w[x]}</b></label><input type="range" min="0" max="5" value="${S.w[x]}" data-w="${x}"></div>`).join('')}</div>
+<div class="row" style="margin-top:10px"><button id="rescore">${T_.autoS}</button><button id="top3">${T_.top} 3</button><button class="pri" data-step="2">${T_.next}</button></div></div>
+<div class="card" style="overflow:auto">${R.length?`<table><tr><th></th><th>#</th><th></th>${T_.kpi.map(k=>`<th>${k}</th>`).join('')}<th>${T_.score}</th><th>${T_.pri}</th></tr>${R.map((i,r)=>{const v=sc(i),s=score(i);return`<tr><td><input type="checkbox" data-go="${i.id}" ${S.go[i.id]?'checked':''} title="${T_.carry}"></td><td>${r+1}</td><td style="min-width:220px">${esc(i.title)}<div class="meta">${esc(sname(i.src))}</div></td>${v.map((x,k)=>`<td><select data-sc="${i.id}|${k}">${[1,2,3,4,5].map(n=>`<option ${n==x?'selected':''}>${n}</option>`).join('')}</select></td>`).join('')}<td><div class="sc">${s}</div><div class="bar"><i style="width:${s}%"></i></div></td><td class="${prio(s)}"><b>${T_.sev[prio(s)]}</b></td></tr>`}).join('')}</table>`:`<p class="meta">${T_.noItems}</p>`}</div>`}
+function r3(){const T_=t(),G=goList(),p=S.port;
+$('#app').innerHTML=`<div class="card"><b>${T_.port}</b><div class="grid" style="margin-top:8px"><div><label>${T_.aum}</label><input type="number" step="0.1" data-p="aum" value="${p.aum}"></div>${PK.map(k=>`<div><label>${PN[S.lang][k]} %</label><input type="number" data-p="${k}" value="${p[k]}"></div>`).join('')}</div><div class="meta" style="margin-top:6px">Σ = ${PK.reduce((s,k)=>s+ +p[k],0)}%</div></div>
+${G.map(i=>{const a=asg(i);return`<div class="card"><b>${esc(i.title)}</b><div class="meta">${esc(sname(i.src))} · ${esc(i.date)}</div>
+<div class="grid" style="margin-top:10px"><div><label>${T_.asset}</label><select data-a="${i.id}|a">${PK.map(k=>`<option value="${k}" ${a.a==k?'selected':''}>${PN[S.lang][k]} (${p[k]}%)</option>`).join('')}</select></div>
+${[T_.pess,T_.base,T_.opt].map((n,k)=>`<div><label>${n} — ${T_.shock}</label><input type="number" step="0.5" data-a="${i.id}|s|${k}" value="${a.s[k]}"></div>`).join('')}
+${[0,1,2].map(k=>`<div><label>${T_.prob} ${[T_.pess,T_.base,T_.opt][k]}</label><input type="number" data-a="${i.id}|p|${k}" value="${a.p[k]}"></div>`).join('')}</div>
+<div class="row meta" style="margin-top:8px">${T_.helper}: <input type="number" id="dy-${i.id}" placeholder="Δbp" style="width:80px"><input type="number" id="du-${i.id}" placeholder="dur" style="width:80px"><button data-help="${i.id}">${T_.apply}</button></div>
+<div id="res-${i.id}"></div></div>`}).join('')||`<p class="meta">${T_.noItems}</p>`}<div class="row"><button class="pri" data-step="3">${T_.next}</button></div>`;G.forEach(upd)}
+function upd(i){const T_=t(),r=calc(i),e=document.getElementById('res-'+i.id);if(!e)return;
+e.innerHTML=`<table><tr>${[T_.pess,T_.base,T_.opt,T_.exp].map(h=>`<th>${h} (${T_.mm})</th>`).join('')}<th>${T_.bps}</th><th></th><th></th></tr><tr>${r.imp.map(v=>`<td>${f(v)}</td>`).join('')}<td><b>${f(r.e)}</b></td><td><b>${f(r.bps,2)}</b></td><td class="${r.c}"><b>${T_.cls[r.c]}</b></td><td class="${r.sev}">${T_.sev[r.sev]}</td></tr></table>${r.psum!=100?`<div class="High meta">⚠ ${T_.probW}</div>`:''}`}
+const memoCSS='';
+function gen(){const T_=t(),G=goList(),L=S.lang,rows=G.map(i=>({i,a:asg(i),r:calc(i)})),tot=rows.reduce((s,x)=>s+x.r.e,0),totb=tot/(S.port.aum*1000)*1e4;
+return`<h1>${T_.memoT}</h1><p>${T_.to}<br>${T_.from}<br>${T_.date}: ${new Date().toISOString().slice(0,10)}</p>
+<h2>${T_.es}</h2><ul>${rows.map(x=>`<li><b>${esc(x.i.title)}</b> — ${esc(sname(x.i.src))}, ${esc(x.i.date)}.<br>${T_.ev}</li>`).join('')}</ul>
+<h2>${T_.bl}</h2><ul>${rows.map(x=>`<li>${esc(x.i.title.slice(0,70))}: <b>${T_.cls[x.r.c]}</b> — ${T_.sev[x.r.sev]} (${f(x.r.bps,1)} ${T_.bps})</li>`).join('')}</ul>
+<h2>${T_.pi}</h2><table><tr><th></th><th>${T_.asset}</th><th>${T_.pess}</th><th>${T_.base}</th><th>${T_.opt}</th><th>${T_.exp}</th></tr>${rows.map(x=>`<tr><td>${esc(x.i.title.slice(0,40))}</td><td>${PN[L][x.a.a]} (${S.port[x.a.a]}%)</td>${x.r.imp.map(v=>`<td>${f(v)}</td>`).join('')}<td><b>${f(x.r.e)}</b></td></tr>`).join('')}<tr><td colspan="5"><b>Σ (${T_.mm})</b></td><td><b>${f(tot)}</b> (${f(totb,1)} bp)</td></tr></table>
+<h2>${T_.rec}</h2><ul>${rows.map(x=>`<li>${T_.R[x.r.c].replace('{a}',PN[L][x.a.a])}</li>`).join('')}</ul><h2>${T_.as}</h2><p>${T_.asm}</p>`}
+function r4(){const T_=t();if(!S.memo)S.memo=gen();
+$('#app').innerHTML=`<div class="card"><div class="tb noprint"><button id="regen">⟳ ${T_.gen}</button><select id="tpl">${['modern','classic','minimal'].map(x=>`<option ${x==S.tpl?'selected':''} value="${x}">${T_.tpl}: ${x}</option>`).join('')}</select>
+${[['bold','B'],['italic','I'],['insertUnorderedList','•'],['undo','↶']].map(c=>`<button data-cmd="${c[0]}">${c[1]}</button>`).join('')}<button data-cmd="h2">H</button><button id="fix">${T_.fix}</button><button id="gram">${T_.gram}</button><button id="print">${T_.print}</button><button id="dl">${T_.dl}</button><button id="cp">${T_.cp}</button></div>
+<div id="gres" class="noprint"></div><div id="memo" class="${S.tpl}" contenteditable="true" spellcheck="true" lang="${S.lang=='ar'?'ar':'en'}">${S.memo}</div></div>`}
+const fixTxt=s=>s.replace(/ {2,}/g,' ').replace(/ +([,.;:!?،؛؟])/g,'$1').replace(/\bi\b/g,'I').replace(/\bteh\b/g,'the').replace(/\brecieve\b/g,'receive').replace(/\bgovernmnet\b/g,'government').replace(/([.!?]) +([a-z])/g,(m,a,b)=>a+' '+b.toUpperCase()).replace(/\bالى\b/g,'إلى').replace(/\bان\b/g,'أن');
+function fixDom(){const w=document.createTreeWalker($('#memo'),4);let n;while(n=w.nextNode())n.nodeValue=fixTxt(n.nodeValue);S.memo=$('#memo').innerHTML;save()}
+async function gram(){const T_=t(),m=$('#memo'),g=$('#gres');g.textContent=T_.chk;try{const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({text:m.innerText,language:S.lang=='ar'?'ar':'en-US'})}),j=await r.json(),tx=m.innerText;
+g.innerHTML=j.matches.length?j.matches.slice(0,25).map((x,k)=>{const w=tx.substr(x.offset,x.length);return`<div class="g"><span class="tag">${esc(w)}</span>${esc(x.message)} ${x.replacements.slice(0,3).map(r=>`<button data-rep="${esc(w)}|${esc(r.value)}">${esc(r.value)}</button>`).join('')}</div>`}).join(''):T_.ok}catch(e){g.textContent=T_.err}}
+function rep(w,v){const tw=document.createTreeWalker($('#memo'),4);let n;while(n=tw.nextNode())if(n.nodeValue.includes(w)){n.nodeValue=n.nodeValue.replace(w,v);break}S.memo=$('#memo').innerHTML;save();gram()}
+const full=()=>`<!doctype html><meta charset=utf-8><body dir="${S.lang=='ar'?'rtl':'ltr'}" style="font-family:system-ui,Tahoma;max-width:800px;margin:30px auto"><style>table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:start}</style>${$('#memo').innerHTML}`;
+document.addEventListener('click',e=>{const d=e.target.closest('[data-step],[data-org],[data-cmd],[data-rep],[data-help],button');if(!d)return;const D_=d.dataset;
+if(D_.step!==undefined){if(D_.step==3&&S.step!=3)S.memo='';S.step=+D_.step;return render()}
+if(D_.org){S.org=D_.org;return render()}
+if(D_.cmd){D_.cmd=='h2'?document.execCommand('formatBlock',false,'h2'):document.execCommand(D_.cmd);S.memo=$('#memo').innerHTML;return save()}
+if(D_.rep){const[w,v]=D_.rep.split('|');return rep(w,v)}
+if(D_.help){const y=+$('#dy-'+D_.help).value,u=+$('#du-'+D_.help).value;S.as[D_.help].s[1]=+(-u*y/100).toFixed(2);return render()}
+const id=d.id;if(id=='lang'){S.lang=S.lang=='en'?'ar':'en';S.memo='';render()}
+else if(id=='selall'){let L=all().filter(i=>(S.org=='all'||i.src==S.org)&&age(i.date)<=S.days&&(!S.q||(i.title+i.summary).toLowerCase().includes(S.q.toLowerCase())));L.forEach(i=>S.sel[i.id]=true);render()}
+else if(id=='clr'){S.sel={};render()}
+else if(id=='madd'){const ti=$('#mt').value.trim();if(ti){S.manual.unshift({id:'m'+Date.now(),src:'manual',title:ti,link:$('#ml').value||'#',date:new Date().toISOString().slice(0,10),summary:$('#mo').value});render()}}
+else if(id=='rescore'){S.sc={};render()}else if(id=='top3'){S.go={};ranked().slice(0,3).forEach(i=>S.go[i.id]=1);render()}
+else if(id=='regen'){S.memo=gen();render()}else if(id=='fix')fixDom();else if(id=='gram')gram();else if(id=='print')print();
+else if(id=='dl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([full()],{type:'text/html'}));a.download='policy-impact-memo.html';a.click()}
+else if(id=='cp')navigator.clipboard.writeText($('#memo').innerText)});
+document.addEventListener('change',e=>{const x=e.target,D_=x.dataset;
+if(D_.sel){S.sel[D_.sel]=x.checked;save();return}if(D_.go){S.go[D_.go]=x.checked;save();return}
+if(D_.sc){const[i,k]=D_.sc.split('|'),it=byId(i),v=[...sc(it)];v[k]=+x.value;S.sc[i]=v;return render()}
+if(x.id=='days'){S.days=+x.value;render()}if(x.id=='tpl'){S.tpl=x.value;$('#memo').className=x.value;save()}
+if(D_.a){const[i,f_,k]=D_.a.split('|'),a=S.as[i];f_=='a'?(a.a=x.value,render()):(a[f_][k]=+x.value,upd(byId(i)),save())}});
+document.addEventListener('input',e=>{const x=e.target,D_=x.dataset;
+if(x.id=='q'){S.q=x.value;const p=x.selectionStart;r1();const q=$('#q');q.focus();q.setSelectionRange(p,p)}
+if(D_.w!==undefined){S.w[D_.w]=+x.value;x.previousElementSibling.querySelector('b').textContent=x.value;save()}
+if(D_.p){S.port[D_.p]=+x.value;save()}
+if(x.id=='memo'||x.closest('#memo')){S.memo=$('#memo').innerHTML;save()}});
+(async()=>{try{D.src=await (await fetch('data/sources.json')).json();const n=await (await fetch('data/news.json')).json();D.items=n.items;D.updated=n.updated;D.sample=!!n.sample}catch(e){console.warn(e)}render()})();
+</script></body></html>
