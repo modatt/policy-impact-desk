@@ -1,0 +1,11 @@
+[
+{"id":"cbj","en":"Central Bank of Jordan","ar":"البنك المركزي الأردني","type":"gov","q":"site:cbj.gov.jo"},
+{"id":"mof","en":"Ministry of Finance","ar":"وزارة المالية","type":"gov","q":"site:mof.gov.jo"},
+{"id":"ssc","en":"Social Security Corporation","ar":"المؤسسة العامة للضمان الاجتماعي","type":"gov","q":"site:ssc.jo OR site:ssc.gov.jo OR \"Social Security Investment Fund\" Jordan"},
+{"id":"ase","en":"Amman Stock Exchange","ar":"بورصة عمّان","type":"gov","q":"site:ase.com.jo"},
+{"id":"cabinet","en":"Prime Ministry / Cabinet","ar":"رئاسة الوزراء","type":"gov","q":"site:pm.gov.jo"},
+{"id":"petra","en":"Petra News Agency","ar":"وكالة الأنباء الأردنية (بترا)","type":"media","q":"site:petra.gov.jo economy OR investment OR law"},
+{"id":"jt","en":"The Jordan Times","ar":"جوردان تايمز","type":"media","q":"site:jordantimes.com economy OR investment OR tax"},
+{"id":"imf","en":"IMF – Jordan","ar":"صندوق النقد الدولي – الأردن","type":"intl","q":"IMF Jordan"},
+{"id":"wb","en":"World Bank – Jordan","ar":"البنك الدولي – الأردن","type":"intl","q":"\"World Bank\" Jordan"}
+]
